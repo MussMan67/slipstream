@@ -106,6 +106,11 @@ TEST(CodecTests, EncodeSessionControlNormal) {
     ExpectEndcodeNormal(kSessionControl, 4);
 }
 
+TEST(CodecTests, EncodeNewOrderNormal) {
+    constexpr Messages::NewOrder kNewOrder{10, "SYNTH5", 'A', 650'000, 534, 'B', 45, 5609000};
+    ExpectEndcodeNormal(kNewOrder, 10);
+}
+
 TEST(CodecTests, EncodePartialWriteFrameHeaderSmallBuffer) {
     // Arrange
     constexpr Messages::SessionControl kSessionControl{100'000, 1};
@@ -456,6 +461,12 @@ TEST(CodecTests, DecodeHeartbeatNormal) {
 TEST(CodecTests, DecodeSessionControlNormal) {
     constexpr Messages::SessionControl kSessionControl{600'000, 2};
     ExpectDecodeNormal(kSessionControl, 4);
+
+}
+
+TEST(CodecTests, DecodeNewOrderNormal) {
+    constexpr Messages::NewOrder kNewOrder{10, "SYNTH5", 'A', 650'000, 534, 'B', 45, 5609000};
+    ExpectDecodeNormal(kNewOrder, 10);
 
 }
 

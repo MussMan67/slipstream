@@ -17,30 +17,36 @@ if (BUILD_TESTS)
     enable_testing()
 
     # Test Suites setup
-    add_executable(RingBufferTest)
-    target_sources(RingBufferTest
-            PUBLIC
-            tests/RingBufferTest.cpp
-            includes/Messages.h
-            includes/RingBuffer.h
-    )
+    add_executable(RingBufferTest tests/RingBufferTest.cpp)
     target_link_libraries(RingBufferTest
             GTest::gtest_main)
 
-    add_executable(CodecTest)
-    target_sources(CodecTest
-            PUBLIC
-            tests/CodecTest.cpp
-            includes/Messages.h
-            includes/RingBuffer.h
-            includes/Codec.h
-    )
+    add_executable(CodecTest tests/CodecTest.cpp)
     target_link_libraries(CodecTest
             GTest::gtest_main)
 
+    add_executable(CSVReplayerTest tests/CSVReplayerTest.cpp)
+    target_link_libraries(CSVReplayerTest
+            GTest::gtest_main)
+
+    add_executable(MarketDataClientTest tests/MarketDataClientTest.cpp)
+    target_link_libraries(MarketDataClientTest
+            GTest::gtest_main)
+
+    add_executable(OrderEntryClientTest tests/OrderEntryClientTest.cpp)
+    target_link_libraries(OrderEntryClientTest
+            GTest::gtest_main)
+
     include(GoogleTest)
-    
+
     # Test Discovery
     gtest_discover_tests(RingBufferTest)
     gtest_discover_tests(CodecTest)
-endif()
+    gtest_discover_tests(CSVReplayerTest)
+    gtest_discover_tests(MarketDataClientTest)
+    gtest_discover_tests(OrderEntryClientTest)
+endif ()
+
+include_directories(includes data src)
+add_executable(MarketDataClient src/MarketDataClient.cpp)
+add_executable(Slipstream main.cpp)

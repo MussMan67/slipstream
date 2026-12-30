@@ -190,9 +190,13 @@ TEST(RingBufferTests, AppendRemoveWrapAroundSynthesis) {
 
     // Act
     EXPECT_EQ(5, rb.append(input_buf, 5));
+    EXPECT_EQ(5, rb.getContiguousSize());
     EXPECT_EQ(4, rb.remove(output_buf, 4));
+    EXPECT_EQ(1, rb.getContiguousSize());
     EXPECT_EQ(3, rb.append(input_buf.subspan(5), 3));
+    EXPECT_EQ(1, rb.getContiguousSize());
     EXPECT_EQ(2, rb.remove(output_buf.subspan(4), 2));
+    EXPECT_EQ(2, rb.getContiguousSize());
 
     // Assert
     EXPECT_EQ(5, rb.capacity());

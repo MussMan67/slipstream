@@ -40,6 +40,8 @@ public:
 
     [[nodiscard]] size_t size() const noexcept { return rb_size; }
 
+    [[nodiscard]] size_t getContiguousSize() const noexcept {if (head >= tail) return size(); return buffer + capacity() - tail; }
+
     [[nodiscard]] static size_t capacity() noexcept { return kBUFF_SIZE; }
 
     [[nodiscard]] size_t available_space() const noexcept { return capacity() - size(); }
@@ -53,12 +55,11 @@ public:
     size_t append(std::span<const std::byte> input_data) {
         if (isFull()) return 0;
 
-        size_t buf_capacity{capacity()};
-        size_t buf_size{size()};
+        const size_t num_append{std::min(input_data.size(), available_space())};
 
         size_t curr_count{};
 
-        for (size_t i{}; i < std::min(input_data.size(), buf_capacity - buf_size); ++i, ++head) {
+        for (size_t i{}; i < num_append; ++i, ++head) {
             if (head - buffer == kBUFF_SIZE) head = buffer;
             *head = input_data[i];
             ++curr_count;
@@ -77,12 +78,11 @@ public:
     size_t append(std::span<const std::byte> input_data, const size_t num_bytes) {
         if (isFull()) return 0;
 
-        size_t buf_capacity{capacity()};
-        size_t buf_size{size()};
+        const size_t num_append{std::min(input_data.size(), available_space())};
 
         size_t curr_count{};
 
-        for (size_t i{}; i < std::min(input_data.size(), buf_capacity - buf_size); ++i, ++head) {
+        for (size_t i{}; i < num_append; ++i, ++head) {
             if (curr_count >= num_bytes) return curr_count;
 
             if (head - buffer == kBUFF_SIZE) head = buffer;
@@ -102,11 +102,11 @@ public:
     size_t remove(std::span<std::byte> output_data) {
         if (isEmpty()) return 0;
 
-        size_t buf_size{size()};
-        size_t output_size{output_data.size()};
+        size_t num_remove{std::min(output_data.size(), size())};
+
 
         size_t curr_count{};
-        for (size_t i{}; i < std::min(output_size, buf_size); ++i, ++tail) {
+        for (size_t i{}; i < num_remove; ++i, ++tail) {
             if (tail - buffer == kBUFF_SIZE) tail = buffer;
             output_data[i] = *tail;
             *tail = {};
@@ -126,11 +126,10 @@ public:
     size_t remove(std::span<std::byte> output_data, const size_t num_bytes) {
         if (isEmpty()) return 0;
 
-        size_t buf_size{size()};
-        size_t output_size{output_data.size()};
+        size_t num_remove{std::min(output_data.size(), size())};
 
         size_t curr_count{};
-        for (size_t i{}; i < std::min(output_size, buf_size); ++i, ++tail) {
+        for (size_t i{}; i < num_remove; ++i, ++tail) {
             if (curr_count >= num_bytes) return curr_count;
 
             if (tail - buffer == kBUFF_SIZE) tail = buffer;

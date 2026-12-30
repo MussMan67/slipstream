@@ -55,32 +55,8 @@ namespace Messages {
         uint32_t qty;
         int64_t limit_px;
     };
-
-    namespace Visitors {
-        struct BodyLenGetter {
-            [[nodiscard]] uint16_t operator()(const Messages::Quote &) { return sizeof(Messages::Quote); }
-            [[nodiscard]] uint16_t operator()(const Messages::Trade &) { return sizeof(Messages::Trade); }
-            [[nodiscard]] uint16_t operator()(const Messages::Heartbeat &) { return sizeof(Messages::Heartbeat); }
-            [[nodiscard]] uint16_t operator()(const Messages::SessionControl &) { return sizeof(Messages::SessionControl); }
-        };
-
-        struct MsgTypeGetter {
-            [[nodiscard]] uint8_t operator()(const Messages::Quote &) { return 1; }
-            [[nodiscard]] uint8_t operator()(const Messages::Trade &) { return 2; }
-            [[nodiscard]] uint8_t operator()(const Messages::Heartbeat &) { return 3; }
-            [[nodiscard]] uint8_t operator()(const Messages::SessionControl &) { return 4; }
-        };
-
-        struct ByteSpanGetter {
-            [[nodiscard]] std::span<const std::byte> operator()(const Messages::Quote & quote) { return std::as_bytes(std::span{&quote, 1}); }
-            [[nodiscard]] std::span<const std::byte> operator()(const Messages::Trade & trade) { return std::as_bytes(std::span{&trade, 1}); }
-            [[nodiscard]] std::span<const std::byte> operator()(const Messages::Heartbeat & heartbeat) { return std::as_bytes(std::span{&heartbeat, 1}); }
-            [[nodiscard]] std::span<const std::byte> operator()(const Messages::SessionControl & session_control) { return std::as_bytes(std::span{&session_control, 1}); }
-        };
-
-    }
 }
 
-using Message = std::variant<Messages::Quote, Messages::Trade, Messages::Heartbeat, Messages::SessionControl>;
+using Message = std::variant<Messages::Quote, Messages::Trade, Messages::Heartbeat, Messages::SessionControl, Messages::NewOrder>;
 
 #endif //SLIPSTREAM_MESSAGES_H
